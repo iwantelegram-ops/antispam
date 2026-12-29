@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenalan Dulu</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:24px 18px;font-family:system-ui,sans-serif;background:#17143a;color:#fff;text-align:center}
+#langkah{color:#ff7eb6;font-size:14px}
+h1{font-size:24px}
+button{display:block;width:100%;margin:12px 0;padding:16px;border:0;border-radius:16px;background:#2b265f;color:#fff;font-size:18px}
+button:active{background:#ff7eb6}
+#kembali{background:none;color:#aaa;font-size:14px}
+</style>
+</head>
+<body>
+<div id="langkah"></div><h1 id="tanya"></h1><div id="pilihan"></div>
+<button id="kembali" hidden>← Kembali</button>
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const p = new URLSearchParams(location.search);
+const chat = Number(p.get("c"));
+let soal = []; try { soal = JSON.parse(p.get("q")) || []; } catch (e) {}
+const jawab = [], el = id => document.getElementById(id);
+let n = 0, terkirim = false;
+function tampil() {
+  const [tanya, pilihan] = soal[n];
+  el("langkah").textContent = (n + 1) + " / " + soal.length;
+  el("tanya").textContent = tanya;
+  el("kembali").hidden = n === 0;
+  el("pilihan").replaceChildren(...pilihan.map((teks, i) => {
+    const b = document.createElement("button");
+    b.textContent = teks;
+    b.onclick = () => {
+      jawab[n] = i;
+      if (n < soal.length - 1) { n++; tampil(); }
+      else if (!terkirim) { terkirim = true; tg.sendData(JSON.stringify({c: chat, a: jawab})); }
+    };
+    return b;
+  }));
+}
+el("kembali").onclick = () => { n--; tampil(); };
+if (chat && soal.length) tampil(); else el("tanya").textContent = "Buka lewat tombol di bot ya.";
+</script>
+</body>
+</html>
