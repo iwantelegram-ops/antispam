@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Rahasia · bot apa ini?</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#173a70;--biru:#2f9bf0;--cyan:#6fe3ff;--ungu:#c9d5fb;--pink:#ff7fa0;--kacamata:#7a4a2e;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#e9eeff}
+body{margin:0 auto;max-width:520px;min-height:100vh;padding:14px 14px 32px;font-family:Fredoka,system-ui,sans-serif;color:var(--navy);text-align:center;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+radial-gradient(circle at 8% 4%,#fff9 0,transparent 38%),
+radial-gradient(circle at 100% 100%,#f1c9f5 0,transparent 55%),
+linear-gradient(155deg,#c9d5fb 0%,#e9eeff 50%,var(--ungu) 100%)}
+/* kilau */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background-image:radial-gradient(#fff 1.6px,transparent 2.4px),radial-gradient(#fff 1px,transparent 1.8px);
+background-size:131px 149px,73px 89px;background-position:23px 31px,51px 7px;animation:kelip 4s ease-in-out infinite alternate}
+body{padding-bottom:110px}
+.maskot{width:148px;height:148px;margin:8px auto 14px;border-radius:50%;padding:5px;background:#fff;
+box-shadow:0 0 0 3px var(--cyan),0 0 30px 8px #6fe3ffaa,0 14px 28px #173a7040;animation:melayang 3.6s ease-in-out infinite}
+.maskot img{display:block;width:100%;height:100%;border-radius:50%}
+h1{margin:0;font-size:40px;line-height:1;letter-spacing:-.5px}
+.intro{margin:10px auto 18px;max-width:320px;font-size:16px;line-height:1.45}
+.kartu{margin-bottom:12px;padding:14px;text-align:left;border-radius:24px;background:#ffffff99;border:1.5px solid #fff;
+box-shadow:0 12px 28px #173a7024,inset 0 0 20px #ffffff80;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+h2{margin:0 0 10px;font-size:18px}
+ul{margin:0;padding:0;list-style:none}
+li{display:flex;gap:11px;align-items:center;padding:7px 0}
+li i{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:14px;font-style:normal;font-size:21px;
+background:linear-gradient(#fff,#dcf1ff);box-shadow:0 3px 0 #9fbfe8}
+li b{display:block;font-weight:600;font-size:15px}
+li span{display:block;font-size:13.5px;line-height:1.35;opacity:.85}
+.owner{margin:16px 0 0;font-size:14px}
+a{color:#1556b8;font-weight:600;cursor:pointer}
+.bawah{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#c9d5fb00,#c9d5fb 45%)}
+.bawah button{width:100%;max-width:490px;padding:15px;font:600 17px Fredoka,system-ui,sans-serif;color:#fff;cursor:pointer;border:2px solid var(--cyan);border-radius:99px;
+background:linear-gradient(135deg,#3b4fc9,#7a4fd0);box-shadow:0 5px 0 #3d348f,0 0 20px #6fe3ffaa}
+.bawah button:active{transform:translateY(4px);box-shadow:0 1px 0 #3d348f}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible{outline:3px solid var(--kacamata);outline-offset:3px}
+@keyframes kelip{from{opacity:.25}to{opacity:.85}}
+@keyframes melayang{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.banner{display:block;width:100%;border-radius:24px;margin:0 0 16px;box-shadow:0 12px 28px #173a7040}
+.banner.bulat{width:190px;border-radius:50%;margin:8px auto 14px}
+.ikon{font-size:72px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="ikon" aria-hidden="true">🎙️</div>
+<h1>Voice Rahasia</h1>
+<p class="intro">haii 👋 kirim voice note ke aku, nanti aku terbitkan ke channel ✨</p>
+<section class="kartu"><h2>🎙️ Cara pakai</h2><ul><li><i aria-hidden="true">🗣️</i><div><b>Rekam</b><span>kirim voice note di DM bot</span></div></li><li><i aria-hidden="true">📢</i><div><b>Terbit</b><span>diteruskan sebagai audio ke channel</span></div></li><li><i aria-hidden="true">🎭</i><div><b>Nama samaran</b><span>ubah lewat /gantinama</span></div></li><li><i aria-hidden="true">🙋</i><div><b>Nama asli</b><span>balik lewat /resetnama</span></div></li></ul></section>
+<section class="kartu"><h2>📌 Perlu tahu</h2><ul><li><i aria-hidden="true">👤</i><div><b>Nama tampil</b><span>tanpa nama samaran, nama lengkap akunmu muncul di channel</span></div></li><li><i aria-hidden="true">⏱️</i><div><b>Batas</b><span>maksimal 10 menit, ada jeda antar kiriman</span></div></li></ul></section>
+<p class="owner" id="owner" hidden>dibuat dan dirawat sama <a id="nama"></a> 💙</p>
+<div class="bawah"><button id="mulai" hidden>🚀 gas, start botnya</button></div>
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+try { tg.setHeaderColor("#c9d5fb"); tg.setBackgroundColor("#e9eeff"); } catch (e) {}
+const el = id => document.getElementById(id);
+// data dari bot: base64url JSON {b: username bot, n: nama owner, u: username owner}
+let d = {};
+try {
+  const s = tg.initDataUnsafe?.start_param || new URLSearchParams(location.search).get("tgWebAppStartParam") || "";
+  const raw = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  d = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)))) || {};
+} catch (e) {}
+// Menu Button tidak membawa start_param: ambil dari URL (?b=username_bot&n=nama_owner&u=username_owner)
+const q = new URLSearchParams(location.search);
+for (const x of ["b", "n", "u"]) if (!d[x] && q.get(x)) d[x] = q.get(x).replace(/^@/, "").slice(0, 40);
+const sah = u => typeof u === "string" && /^[A-Za-z0-9_]{4,32}$/.test(u);
+const buka = u => tg.openTelegramLink("https://t.me/" + u);
+if (sah(d.b)) { el("mulai").hidden = false; el("mulai").onclick = () => buka(d.b + "?start=true"); }
+if (typeof d.n === "string" && d.n) {
+  el("owner").hidden = false;
+  el("nama").textContent = d.n;
+  if (sah(d.u)) { el("nama").href = "https://t.me/" + d.u; el("nama").onclick = e => { e.preventDefault(); buka(d.u); }; }
+}
+</script>
+</body>
+</html>
