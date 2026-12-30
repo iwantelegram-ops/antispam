@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenalan Dulu</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 16px 32px;font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center;
+background:radial-gradient(circle at 85% 8%,#ffe9a8 0 34px,#ffe9a833 35px 60px,transparent 61px),
+linear-gradient(170deg,#1b1250 0%,#4b1d7a 55%,#b8347f 100%) fixed}
+/* bintang */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+background-image:radial-gradient(#fff 1.2px,transparent 1.8px),radial-gradient(#8ff5ff 1px,transparent 1.6px);
+background-size:97px 113px,61px 71px;background-position:11px 17px,37px 43px}
+header{font-weight:600;font-size:15px;text-align:left;color:#ffe9a8}
+#bar{height:14px;margin:8px 0 22px;border:2px solid #120a33;border-radius:99px;background:#ffffff26;overflow:hidden}
+#isi{height:100%;width:0;background:linear-gradient(90deg,#8ff5ff,#c6ff6b);transition:width .3s}
+h1{margin:0 0 20px;font-size:27px;line-height:1.2;text-shadow:3px 3px 0 #120a33}
+#pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pilihan button:last-child:nth-child(odd){grid-column:1/-1}
+button{font:600 16px Fredoka,system-ui,sans-serif;cursor:pointer}
+#pilihan button{min-height:76px;padding:10px 8px;color:#1b1250;background:#fff;border:3px solid #120a33;
+border-radius:22px 8px 22px 8px;box-shadow:4px 5px 0 #120a33}
+#pilihan button span{display:block;font-size:26px;line-height:1.3}
+#pilihan button:nth-child(4n+2){background:#ffd1e8}
+#pilihan button:nth-child(4n+3){background:#c9f7ff}
+#pilihan button:nth-child(4n){background:#e4ffb0}
+#pilihan button:active,#pilihan button.dipilih{transform:translate(4px,5px);box-shadow:none;background:#ffe14d}
+#kembali{margin-top:22px;padding:10px 22px;color:#fff;background:#120a3399;border:2px solid #ffffff55;border-radius:99px}
+[hidden]{display:none!important}
+button:focus-visible{outline:3px solid #8ff5ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<header id="langkah">🌙 Kenalan dulu</header>
+<div id="bar"><div id="isi"></div></div>
+<h1 id="tanya"></h1><div id="pilihan"></div>
+<button id="kembali" hidden>← Kembali</button>
+<script>
+// Harus sama dengan SOAL di plugins/commands/kenalan.py
+const SOAL = [
+["Kamu tim apa?","🧑 Cowok|👩 Cewek|🤫 Rahasia"],
+["Umur kamu?","🐣 18–20|😎 21–24|💼 25–29|🧠 30+|🙊 Rahasia"],
+["Status hati sekarang?","🆓 Jomblo bahagia|👀 Lagi nyari|💞 Punya doi|🌀 HTS-an|🩹 Gagal move on|📵 Lagi males pacaran|🤐 Privasi"],
+["Lagi sibuk apa?","🎓 Kuliah|💻 Kerja kantoran|🛵 Kerja lapangan|🛍️ Jualan online|🎨 Freelance|📱 Ngonten|🔎 Cari kerja|🛌 Pengangguran elit"],
+["Hobi paling kamu?","🎧 Dengerin musik|🎤 Karaoke|🎮 Mabar game|🎬 Nonton film|📺 Drakor|🌸 Anime|📚 Baca|⚽ Olahraga|📸 Foto-foto|🍳 Masak|🍜 Kulineran|🏍️ Motoran|✨ Scroll TikTok|🛌 Rebahan"],
+["Selera musikmu?","🎶 Pop|🪩 K-Pop|🎸 Indie|🤘 Rock|🧢 Hip hop|💃 Dangdut koplo|🌙 R&B|🎛️ EDM|🌧️ Lagu galau|🔀 Apa aja masuk"],
+["Kamu orangnya gimana?","🤪 Receh|🗣️ Cerewet|🤫 Pendiam|🫣 Pemalu tapi asik|🧊 Cuek|🫶 Perhatian|🥹 Baperan|🔥 Heboh|🧘 Kalem|🎭 Tergantung mood"],
+["Mau ngobrolin apa?","🫂 Curhat|😂 Receh|🎲 Random|🌌 Deep talk|🎮 Game|🎬 Film & series|🎵 Musik|👻 Cerita horor|☕ Gibah santuy|😴 Temenin tidur"],
+["Biasanya online jam berapa?","🌅 Pagi|☀️ Siang|🌇 Sore|🌆 Malam|🌙 Tengah malam|🌌 Subuh|♾️ 24 jam standby"],
+["Di sini mau cari apa?","🤝 Temen baru|📞 Temen call|😴 Temen sleepcall|🎮 Temen mabar|👂 Pendengar curhat|🎤 Temen nyanyi|💘 Siapa tau jodoh|👀 Nyimak dulu"]
+];
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const chat = Number(new URLSearchParams(location.search).get("c"));
+const jawab = [], el = id => document.getElementById(id);
+let n = 0, terkirim = false, jeda = false;
+function tampil() {
+  const [tanya, pilihan] = SOAL[n];
+  el("langkah").textContent = "🌙 Kenalan dulu, " + (n + 1) + " dari " + SOAL.length;
+  el("isi").style.width = (n + 1) / SOAL.length * 100 + "%";
+  el("tanya").textContent = tanya;
+  el("kembali").hidden = n === 0;
+  el("pilihan").replaceChildren(...pilihan.split("|").map((teks, i) => {
+    const b = document.createElement("button"), ikon = document.createElement("span");
+    const [emoji, ...kata] = teks.split(" ");
+    ikon.textContent = emoji;
+    b.append(ikon, kata.join(" "));
+    if (jawab[n] === i) b.className = "dipilih";
+    b.onclick = () => {
+      if (jeda || terkirim) return;
+      jeda = true; jawab[n] = i; b.className = "dipilih";
+      setTimeout(() => {
+        jeda = false;
+        if (n < SOAL.length - 1) { n++; tampil(); scrollTo(0, 0); }
+        else { terkirim = true; tg.sendData(JSON.stringify({c: chat, a: jawab})); }
+      }, 180);
+    };
+    return b;
+  }));
+}
+el("kembali").onclick = () => { if (!jeda) { n--; tampil(); } };
+if (chat) tampil(); else el("tanya").textContent = "Buka lewat tombol di bot ya.";
+</script>
+</body>
+</html>
