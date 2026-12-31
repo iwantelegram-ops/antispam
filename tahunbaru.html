@@ -50,7 +50,15 @@ textarea{width:100%;border-radius:14px;border:0;padding:12px;font:inherit;resize
 .meter{text-align:left;font-size:.85rem;font-weight:800;margin-top:10px}
 .meter i{display:block;height:11px;border-radius:99px;background:#ffffff22;margin-top:4px;overflow:hidden}
 .meter i u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width 1s}
-#ramalan{font-size:1.1rem;font-weight:800;margin-top:6px}
+#ramalan{font-size:1.1rem;font-weight:800;line-height:1.45;margin-top:6px}
+.zodiak{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zodiak button{background:#ffffff1f;color:#fff;border:2px solid #ffffff44;border-radius:14px;padding:9px 2px;font:800 .82rem system-ui,sans-serif;cursor:pointer}
+.zodiak button span{display:block;font-size:1.5rem;line-height:1.2}
+.zodiak button small{display:block;font-size:.66rem;font-weight:600;opacity:.8;margin-top:2px}
+.zodiak button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--malam)}
+#hasil{margin-top:16px}
+#judul{color:var(--cyan);font-weight:900}
+.catatan{font-size:.68rem;opacity:.6;margin-top:12px}
 #kredit{margin-top:14px;font-size:.72rem;opacity:.65;overflow-wrap:anywhere}
 #kredit a{color:inherit;font-weight:700}
 #info{font-size:.85rem;margin-top:10px;color:var(--lime)}
@@ -90,14 +98,16 @@ textarea{width:100%;border-radius:14px;border:0;padding:12px;font:inherit;resize
 
   <section class="kotak">
     <div class="label">hoki kamu di 2027 🔮</div>
-    <button class="aksi pink" id="cek">Spill ramalanku</button>
+    <div class="zodiak" id="zodiak"></div>
     <div id="hasil" hidden>
+      <div id="judul"></div>
       <div id="ramalan"></div>
       <div class="meter">💸 Cuan <span></span><i><u></u></i></div>
       <div class="meter">💘 Love <span></span><i><u></u></i></div>
       <div class="meter">🌴 Healing <span></span><i><u></u></i></div>
       <button class="aksi hijau" id="pakai">Jadiin ucapanku</button>
     </div>
+    <div class="catatan">tanggal = tanggal lahir · buat seru-seruan aja ya</div>
   </section>
 
   <section class="kotak">
@@ -175,27 +185,51 @@ $("amplop").onclick = () => {
   $("chip").append(b);
 });
 
-// ramalan seru-seruan: hasil sama untuk akun yang sama
-const RAMALAN = ["Main character energy! Tahun kamu banget 🌟", "Rezeki datang dari arah yang nggak kamu duga 💸",
-  "Glow up parah, mantan auto nyesel ✨", "Ada yang diam-diam nunggu chat kamu 👀",
-  "Healing tipis-tipis, hasilnya tebal 🌴", "Wishlist lama akhirnya kecentang ✅",
-  "Circle kecil tapi solid, anti drama 🫶", "Skill baru bikin kamu dilirik banyak orang 🔥"];
-$("cek").onclick = () => {
-  const id = String((tg && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || Math.floor(Math.random() * 1e9));
-  let h = 2027;
-  for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
-  $("ramalan").textContent = RAMALAN[h % RAMALAN.length];
-  $("hasil").hidden = false;
-  $("cek").hidden = true;
-  document.querySelectorAll(".meter").forEach((m, i) => {
-    const n = 61 + ((h >>> (i * 7 + 3)) % 40);
-    m.querySelector("span").textContent = n + "%";
-    setTimeout(() => m.querySelector("u").style.width = n + "%", 60);
-  });
-  getar("medium"); letus();
-};
+// ramalan 2027 per zodiak (buat hiburan). Patokan astrologi: Jupiter di Leo s.d. 26 Juli lalu Virgo, Saturnus di Aries.
+// [simbol, nama, rentang lahir, ramalan, ringkasan untuk ucapan, cuan, love, healing]
+const ZODIAK = [
+  ["♈", "Aries", "21 Mar - 19 Apr", "Tahun pembuktian. Saturnus masih di zodiakmu, jadi hasil datang dari konsisten, bukan buru-buru. Sampai Juli asmara dan kreativitasmu lagi terang, lanjut fokus benahi rutinitas dan kesehatan.", "tahun pembuktian, konsisten pasti berbuah", 74, 86, 68],
+  ["♉", "Taurus", "20 Apr - 20 Mei", "Paruh pertama cocok buat beresin urusan rumah dan keluarga. Mulai akhir Juli giliran senang-senang: peluang cinta, hobi yang jadi cuan, dan rasa pede naik. Jangan lupa istirahat.", "paruh kedua panen cinta dan hoki", 82, 88, 76],
+  ["♊", "Gemini", "21 Mei - 20 Jun", "Banyak kejutan dan ide baru. Kamu berani tampil beda, obrolan dan koneksi bisa buka pintu rezeki. Setelah Juli fokus geser ke rumah. Pilih satu dua target biar nggak kebablasan.", "banyak kejutan seru dan koneksi baru", 80, 79, 66],
+  ["♋", "Cancer", "21 Jun - 22 Jul", "Keuangan bisa menguat kalau kamu rajin ngatur. Karier minta tanggung jawab lebih, tapi itu jalan naik level. Paruh kedua enak buat belajar, jalan dekat, dan memperbaiki komunikasi.", "dompet makin kuat, karier naik level", 87, 73, 70],
+  ["♌", "Leo", "23 Jul - 22 Agu", "Jupiter masih nemenin kamu sampai 26 Juli, jadi gas mimpi besarmu di awal tahun. Sesudahnya, hoki pindah ke urusan uang. Simpan sebagian, jangan habis buat gaya.", "awal tahun bersinar, akhir tahun cuan", 89, 84, 75],
+  ["♍", "Virgo", "23 Agu - 22 Sep", "Awal tahun buat rehat dan beberes hati. Mulai 26 Juli Jupiter masuk zodiakmu: babak baru, peluang besar, dan orang mulai melirik. Siapkan rencanamu dari sekarang.", "babak baru dan peluang besar mulai Juli", 90, 81, 83],
+  ["♎", "Libra", "23 Sep - 22 Okt", "Hubungan jadi tema utama: yang serius makin jelas, yang cuma main-main kelihatan. Pertemanan bawa peluang sampai Juli. Sesudahnya kasih waktu buat diri sendiri dan pulihkan energi.", "hubungan makin jelas, teman bawa rezeki", 72, 85, 78],
+  ["♏", "Scorpio", "23 Okt - 21 Nov", "Karier lagi disorot sampai Juli, berani ambil peran yang lebih besar. Paruh kedua, relasi dan komunitas membantu mewujudkan target. Jaga pola tidur dan jangan pendam semua sendiri.", "karier disorot, relasi bantu wujudkan target", 85, 74, 67],
+  ["♐", "Sagittarius", "22 Nov - 21 Des", "Awal tahun penuh petualangan: belajar, jalan jauh, atau coba hal baru. Mulai Agustus saatnya serius di karier. Asmara seru asal kamu jujur soal maunya apa.", "penuh petualangan lalu karier melesat", 83, 80, 86],
+  ["♑", "Capricorn", "22 Des - 19 Jan", "Fondasi rumah dan keluarga perlu perhatian, pelan tapi pasti. Urusan uang bersama atau cicilan wajib dicek teliti. Mulai akhir Juli pintu belajar dan perjalanan kebuka lebar.", "fondasi makin kokoh, pintu baru terbuka", 77, 71, 73],
+  ["♒", "Aquarius", "20 Jan - 18 Feb", "Kamu lagi berubah jadi versi baru. Sampai Juli partner dan kerja sama bawa hoki, sesudahnya waktunya rapikan keuangan bersama. Kreativitasmu deras, jangan cuma disimpan.", "versi baru dirimu dan partner bawa hoki", 79, 89, 72],
+  ["♓", "Pisces", "19 Feb - 20 Mar", "Fokus ke penghasilan: disiplin nabung bakal kerasa hasilnya. Paruh pertama enak buat naikin performa kerja. Mulai akhir Juli, cinta dan partnership dapat lampu hijau.", "rajin nabung, cinta dapat lampu hijau", 78, 87, 80]
+];
+let pilihan = null;
+ZODIAK.forEach(z => {
+  const [simbol, nama, tanggal, ramalan, , ...nilai] = z;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-pressed", "false");
+  for (const [tag, teks] of [["span", simbol + "\uFE0E"], ["b", nama], ["small", tanggal]]) {
+    const el = document.createElement(tag);
+    el.textContent = teks;
+    b.append(el);
+  }
+  b.onclick = () => {
+    pilihan = z;
+    for (const x of $("zodiak").children) x.setAttribute("aria-pressed", String(x === b));
+    $("judul").textContent = nama + " di 2027";
+    $("ramalan").textContent = ramalan;
+    $("hasil").hidden = false;
+    document.querySelectorAll(".meter").forEach((m, i) => {
+      m.querySelector("span").textContent = nilai[i] + "%";
+      setTimeout(() => m.querySelector("u").style.width = pilihan[5 + i] + "%", 60);
+    });
+    getar("medium"); letus();
+    $("hasil").scrollIntoView({behavior: "smooth", block: "nearest"});
+  };
+  $("zodiak").append(b);
+});
 $("pakai").onclick = () => {
-  $("isi").value = "Hoki 2027-ku: " + $("ramalan").textContent + " Kamu cek juga dong!";
+  if (!pilihan) return;
+  $("isi").value = "Hoki 2027 " + pilihan[1] + ": " + pilihan[4] + " ✨ Cek zodiakmu juga dong!";
   $("isi").scrollIntoView({behavior: "smooth", block: "center"});
   getar();
 };
