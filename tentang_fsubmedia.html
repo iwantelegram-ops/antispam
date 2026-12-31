@@ -115,5 +115,53 @@ if (sah(d.b)) {
   foto.src = "https://t.me/i/userpic/320/" + d.b + ".jpg";
 }
 </script>
+<style>
+.tab{position:sticky;top:8px;z-index:20;box-shadow:0 8px 20px #0d274480,0 0 0 2px #6fe3ff88;display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:99px;background:#123456}
+.tab button{flex:1;padding:10px;border:0;border-radius:99px;background:none;color:#cfe6ff;font:600 15px Fredoka,system-ui,sans-serif;cursor:pointer}
+.tab button[aria-selected=true]{background:#6fe3ff;color:#0d2744}
+#menu{text-align:left;padding:18px 14px;border-radius:28px;background:#102b4c;color:#fff;box-shadow:0 18px 34px #123456}
+#menu h2{font-size:22px;margin:0}#menu p{margin:2px 0 6px;color:#9fc4ea;font-size:13.5px}
+#menu h3{margin:18px 2px 8px;font-size:14px;color:#6fe3ff;font-weight:600}
+.papan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.papan button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:104px;padding:12px;text-align:left;border:1px solid #6fe3ff55;border-radius:20px 20px 20px 6px;background:linear-gradient(160deg,#22507f,#173a63);color:#fff;font:600 14.5px/1.2 Fredoka,system-ui,sans-serif;box-shadow:0 5px 0 #071a30;cursor:pointer}
+.papan button:active{transform:translateY(4px);box-shadow:0 1px 0 #071a30}
+.papan i{font-style:normal;font-size:28px}.papan small{color:#8fdcf5;font-weight:400;font-size:12px}
+</style>
+<script>
+// tab "menu bot": satu tombol per perintah yang dikirim bot (c) sesuai peran (r) dan mode (m)
+(() => {
+  const daftar = (q.get("c") || "").split(".");
+  if (!daftar[0] || !sah(d.b)) return;
+  const I = {start:["🏁","Mulai"],menu:["🏠","Menu utama"],konten:["📂","Konten saya"],bantuan:["❓","Cara kerja"],tonton:["🍿","Daftar film"],kirim_film:["📨","Ajukan film"],
+    riwayat_pencarian:["🔎","Film dicari"],sinopsis:["📝","Sinopsis AI"],gudang:["🗄️","Gudang"],fsub:["📡","Force sub"],statistik:["📊","Statistik"],ban:["⛔","Blokir user"],unban:["✅","Buka blokir"],
+    banlist:["📋","Daftar blokir"],broadcast:["📣","Siaran"],env_private:["🔐","Unduh env"],clone:["🤖","Buat clone"],addexp:["⏳","Perpanjang"],klonku:["🧬","Clone saya"],berlangganan:["💳","Langganan"],
+    gentoken:["🎟️","Buat token"],tokenlist:["🧾","Daftar token"],cabuttoken:["✂️","Cabut token"],klonlist:["🗂️","Semua clone"]};
+  const grup = [["Jelajah","start menu konten tonton kirim_film bantuan"],["Kelola bot","fsub gudang statistik riwayat_pencarian sinopsis broadcast env_private"],
+    ["Pengguna","ban unban banlist"],["Clone dan langganan","clone addexp klonku berlangganan"],["Token","gentoken tokenlist cabuttoken klonlist"]];
+  const buat = (t, teks) => { const e = document.createElement(t); if (teks) e.textContent = teks; return e; };
+  const menu = buat("div"); menu.id = "menu"; menu.hidden = true;
+  menu.append(buat("h2", q.get("r") === "o" ? "Panel owner" : "Menu kamu"), buat("p", q.get("m") === "f" ? "Bot sedang dalam mode film" : "Bot sedang dalam mode postingan"));
+  for (const [judul, isi] of grup) {
+    const ada = isi.split(" ").filter(c => daftar.includes(c));
+    if (!ada.length) continue;
+    const papan = buat("div"); papan.className = "papan";
+    for (const c of ada) {
+      const b = buat("button"); b.append(buat("i", I[c][0]), buat("span", I[c][1]), buat("small", "/" + c));
+      b.onclick = () => { buka(d.b + "?start=m_" + c); setTimeout(() => tg.close(), 200); };
+      papan.append(b);
+    }
+    menu.append(buat("h3", judul), papan);
+  }
+  const hal = buat("div"), bawah = document.querySelector(".bawah"), tab = buat("div"); tab.className = "tab"; tab.setAttribute("role", "tablist");
+  hal.append(...[...document.body.children].filter(e => e !== bawah && e.tagName !== "SCRIPT" && e.tagName !== "STYLE"));
+  const tombol = ["Tentang", "Menu bot"].map((teks, i) => {
+    const b = buat("button", teks); b.setAttribute("role", "tab");
+    b.onclick = () => { hal.hidden = i === 1; menu.hidden = i !== 1; bawah.hidden = i === 1; tombol.forEach((x, j) => x.setAttribute("aria-selected", i === j)); window.scrollTo(0, 0); };
+    tab.append(b); return b;
+  });
+  document.body.prepend(tab, hal, menu);
+  tombol[0].click();
+})();
+</script>
 </body>
 </html>
