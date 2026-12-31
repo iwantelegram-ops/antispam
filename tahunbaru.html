@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Selamat Tahun Baru 2027</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:linear-gradient(#080a26,#321254);color:#fff;min-height:100vh;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{position:relative;z-index:1;max-width:460px;margin:auto;padding:16px 16px 32px}
+img{width:100%;border-radius:16px;display:block}
+#hitung{margin:14px 0;font-size:1.05rem;color:#ffcd50;font-weight:700;font-variant-numeric:tabular-nums}
+.kotak{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:16px;margin-bottom:14px;overflow-wrap:anywhere}
+.kecil{font-size:.85rem;color:#cfd3ff}
+#pesan{font-size:1.15rem;margin:8px 0}
+#nama{font-weight:700}
+textarea{width:100%;border-radius:12px;border:0;padding:12px;font:inherit;resize:none;background:#fff;color:#111}
+button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:10px;font:700 1rem system-ui,sans-serif;cursor:pointer}
+#kirim{background:#2fbf71;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="langit"></canvas>
+<main>
+  <img src="kartu.jpg" alt="Selamat Tahun Baru 2027">
+  <div id="hitung"></div>
+  <div class="kotak">
+    <div class="kecil" id="judul">Ucapan untukmu</div>
+    <div id="pesan"></div>
+    <div id="oleh">— <span id="nama"></span></div>
+    <div class="kecil" id="rantai"></div>
+  </div>
+  <div class="kotak">
+    <div class="kecil">Kirim dengan namamu (pesan boleh diubah)</div>
+    <textarea id="isi" rows="3" maxlength="200"></textarea>
+    <button id="kirim">📤 Kirim ke teman / grup / channel</button>
+    <div class="kecil" id="info" style="margin-top:10px"></div>
+  </div>
+</main>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+const $ = id => document.getElementById(id);
+if (tg) { tg.ready(); tg.expand(); }
+
+// isi link: 16 huruf id kartu + base64url("pesan \x1f nama \x1f nama ...")
+function baca(p) {
+  try {
+    if (!/^[0-9a-f]{16}[A-Za-z0-9_-]+$/.test(p)) return null;
+    const b = atob(p.slice(16).replace(/-/g, "+").replace(/_/g, "/"));
+    const [pesan, ...rantai] = new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))).split("\x1f");
+    return rantai.length ? {kartu: p.slice(0, 16), pesan, rantai} : null;
+  } catch (e) { return null; }
+}
+
+const kartu = baca((tg && tg.initDataUnsafe.start_param) || "");
+$("pesan").textContent = kartu ? kartu.pesan : "Semoga 2027 membawa sehat, rezeki, dan bahagia untukmu.";
+if (kartu) $("nama").textContent = kartu.rantai[kartu.rantai.length - 1];
+else $("oleh").hidden = true;
+$("judul").textContent = "Ucapan untukmu";
+if (kartu && kartu.rantai.length > 1) $("rantai").textContent = "🔗 " + kartu.rantai.join(" → ");
+
+$("kirim").onclick = () => {
+  const teks = $("isi").value.trim();
+  const query = kartu ? (kartu.kartu + " " + teks).trim() : teks;
+  try { tg.switchInlineQuery(query, ["users", "groups", "channels"]); }
+  catch (e) { $("info").textContent = "Belum bisa dari sini. Buka chat bot lalu kirim /start."; }
+};
+
+function hitung() {
+  const s = Math.floor((new Date(2027, 0, 1) - new Date()) / 1000);
+  const dua = n => String(n).padStart(2, "0");
+  $("hitung").textContent = s <= 0 ? "🎆 Selamat datang 2027!" :
+    `⏳ ${Math.floor(s / 86400)} hari ${dua(Math.floor(s / 3600) % 24)}:${dua(Math.floor(s / 60) % 60)}:${dua(s % 60)} menuju 2027`;
+}
+hitung(); setInterval(hitung, 1000);
+
+const c = $("langit"), x = c.getContext("2d");
+let titik = [];
+const ukur = () => { c.width = innerWidth; c.height = innerHeight; };
+ukur(); addEventListener("resize", ukur);
+function letus() {
+  const px = Math.random() * c.width, py = Math.random() * c.height * .5, warna = Math.random() * 360;
+  for (let i = 0; i < 46; i++) {
+    const a = i / 46 * 6.283, v = 1 + Math.random() * 2.4;
+    titik.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, u: 1, w: warna});
+  }
+}
+function gambar() {
+  x.clearRect(0, 0, c.width, c.height);
+  titik = titik.filter(p => (p.u -= .014) > 0);
+  for (const p of titik) {
+    p.x += p.vx; p.y += p.vy; p.vy += .025; p.vx *= .985;
+    x.fillStyle = `hsla(${p.w},95%,65%,${p.u})`; x.fillRect(p.x, p.y, 3, 3);
+  }
+  requestAnimationFrame(gambar);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { letus(); setInterval(letus, 1100); gambar(); }
+</script>
+</body>
+</html>
