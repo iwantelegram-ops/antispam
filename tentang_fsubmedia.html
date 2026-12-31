@@ -101,6 +101,19 @@ if (sah(utama)) {
            taut("di sini 💳", utama + "?start=langganan"));
   p.hidden = false;
 }
+// identitas tiap bot/clone: nama (t), About (a), foto profil dari username (b). Gagal/kosong: bawaan halaman tetap tampil.
+if (q.get("t")) {
+  const nama = q.get("t").slice(0, 64);
+  document.title = nama + " · bot apa ini?";
+  document.querySelector("h1").textContent = nama;
+  document.querySelector(".banner").alt = nama;
+}
+if (q.get("a")) document.querySelector(".intro").textContent = q.get("a").slice(0, 120);
+if (sah(d.b)) {
+  const foto = new Image();
+  foto.onload = () => { if (foto.naturalWidth > 1) document.querySelector(".banner").src = foto.src; };
+  foto.src = "https://t.me/i/userpic/320/" + d.b + ".jpg";
+}
 </script>
 </body>
 </html>
