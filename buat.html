@@ -1,0 +1,158 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Buat Ucapan</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{min-height:100vh;color:#fff;font-family:system-ui,sans-serif;background:linear-gradient(160deg,var(--c1,#3a0f8f),var(--c2,#7b22d8) 55%,var(--c3,#c2187a))}
+main{max-width:460px;margin:auto;padding:calc(16px + var(--tg-content-safe-area-inset-top,0px)) 14px 36px}
+h1{font-size:1.5rem;text-align:center}.sub{text-align:center;opacity:.85;margin:4px 0 14px;font-size:.92rem}
+button{border:0;font:inherit;color:#fff;cursor:pointer;background:none}
+h2{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin:18px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button{background:#ffffff24;border-radius:16px;padding:12px 4px;font-size:.8rem;font-weight:700;line-height:1.25}
+.grid b{display:block;font-size:1.9rem;line-height:1.35}
+#contoh{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#contoh button{text-align:left;background:#ffffff1f;border-radius:12px;padding:9px 12px;font-size:.85rem;line-height:1.35}
+input,textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;background:#fff;color:#1a1030}
+textarea{height:96px;resize:none}
+.hitung{text-align:right;font-size:.75rem;opacity:.8;margin:4px 4px 0}.hitung.lebih{color:#ffe45e;opacity:1;font-weight:800}
+#pratinjau{width:100%;aspect-ratio:16/9;border-radius:16px;display:block;background:#0004;box-shadow:0 8px 24px #0006}
+#latar{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px}
+#latar button{flex:0 0 58px;font-size:.68rem;font-weight:700}
+#latar i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 4px;border:3px solid #ffffff55}
+#latar .on i{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px #0005}
+.utama{display:block;width:100%;border-radius:999px;padding:15px;margin-top:14px;font-weight:800;font-size:1.05rem;background:#111;box-shadow:0 6px 20px #0006}
+.utama:disabled{opacity:.5}
+.garis{display:block;width:100%;border:2px solid #fff;border-radius:999px;padding:12px;margin-top:10px;font-weight:700}
+#info{text-align:center;margin-top:10px;font-weight:700;color:#ffe45e;min-height:1.2em}
+#kembali{opacity:.85;font-weight:700;padding:4px 0 8px}
+#s3{text-align:center}#s3 .besar{font-size:4.5rem;margin-top:24px}
+</style></head><body>
+<main>
+<section id="s0"><p class="sub" id="status">Memuat…</p><button class="garis" id="ulang" hidden>Coba lagi</button></section>
+
+<section id="s1" hidden>
+  <h1>🎁 Buat Ucapan</h1><p class="sub">Ucapan tentang apa?</p>
+  <div id="momen"></div>
+</section>
+
+<section id="s2" hidden>
+  <button id="kembali">‹ Ganti momen</button>
+  <img id="pratinjau" alt="Pratinjau kartu">
+  <div id="latar"></div>
+  <h2>Untuk siapa (boleh kosong)</h2>
+  <input id="untuk" placeholder="Nama penerima">
+  <div class="hitung" id="h-untuk"></div>
+  <h2>Isi ucapan</h2>
+  <div id="contoh"></div>
+  <textarea id="pesan" placeholder="Tulis sendiri, atau ketuk contoh di atas"></textarea>
+  <div class="hitung" id="h-pesan"></div>
+  <button class="utama" id="buat">Buat kartu ✨</button>
+</section>
+
+<section id="s3" hidden>
+  <div class="besar">💌</div><h1>Kartu siap!</h1><p class="sub">Salinannya juga dikirim ke chat bot.</p>
+  <button class="utama" id="bagikan">📤 Kirim ke teman / grup / channel</button>
+  <button class="garis" id="lagi">Buat lagi</button>
+</section>
+<p id="info"></p>
+<div id="iklan"></div>
+</main>
+<script src="iklan.js"></script>
+<script>
+const tg = window.Telegram.WebApp, $ = i => document.getElementById(i);
+tg.ready(); tg.expand();
+let srv = "", D = null, momen = "", latar = "", kid = "", mengirim = false;
+const rapi = t => t.trim().replace(/\s+/g, " ");
+const panjang = t => [...t].length;
+const el = (induk, tag, teks, aksi) => {
+  const e = document.createElement(tag); e.textContent = teks;
+  if (tag === "button") { e.type = "button"; e.onclick = aksi; }
+  induk.append(e); return e;
+};
+const getar = () => tg.HapticFeedback?.selectionChanged();
+
+function tampil(n) {
+  [0, 1, 2, 3].forEach(i => $("s" + i).hidden = i !== n);
+  $("info").textContent = "";
+  if (tg.BackButton) n === 2 ? tg.BackButton.show() : tg.BackButton.hide();
+  scrollTo(0, 0);
+}
+function cek() {
+  const u = rapi($("untuk").value), p = rapi($("pesan").value);
+  const lu = panjang(u) > D.maks.untuk;
+  const lp = panjang(p) > D.maks.pesan || new TextEncoder().encode(p).length > D.maks.byte;
+  $("h-untuk").textContent = `${panjang(u)}/${D.maks.untuk}`;
+  $("h-pesan").textContent = `${panjang(p)}/${D.maks.pesan}`;
+  $("h-untuk").classList.toggle("lebih", lu); $("h-pesan").classList.toggle("lebih", lp);
+  $("buat").disabled = mengirim || lu || lp || !p;
+  $("info").textContent = lu ? "Nama kepanjangan ✂️" : lp ? "Ucapan kepanjangan ✂️ (emoji makan tempat)" : "";
+}
+function pilihLatar(k) {
+  latar = k;
+  const [, c1, c2, c3] = D.latar[k];
+  [c1, c2, c3].forEach((c, i) => document.body.style.setProperty("--c" + (i + 1), "#" + c));
+  $("pratinjau").src = `${srv}/gambar?m=${momen}&l=${k}`;
+  [...$("latar").children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
+}
+function pilihMomen(k) {
+  const m = D.momen[k];
+  if (momen !== k) $("pesan").value = "";
+  momen = k;
+  $("contoh").textContent = "";
+  m.contoh.forEach(t => el($("contoh"), "button", t, () => { $("pesan").value = t; cek(); getar(); }));
+  tampil(2); pilihLatar(m.latar); cek(); getar();
+}
+function susun() {
+  for (const [kat, nama] of Object.entries(D.kategori)) {
+    const isi = Object.entries(D.momen).filter(([, m]) => m.kategori === kat);
+    if (!isi.length) continue;
+    el($("momen"), "h2", nama);
+    const grid = el($("momen"), "div", ""); grid.className = "grid";
+    isi.forEach(([k, m]) => {
+      const b = el(grid, "button", "", () => pilihMomen(k));
+      el(b, "b", m.emoji); b.append(m.nama);
+    });
+  }
+  for (const [k, [nama, c1, c2, c3]] of Object.entries(D.latar)) {
+    const b = el($("latar"), "button", "", () => { pilihLatar(k); getar(); });
+    b.dataset.k = k;
+    el(b, "i", "").style.background = `linear-gradient(160deg,#${c1},#${c2},#${c3})`;
+    b.append(nama.replace(/^\S+\s/, ""));
+  }
+}
+async function muat() {
+  $("status").textContent = "Memuat…"; $("ulang").hidden = true;
+  try {
+    const a = await (await fetch("alamat.json?t=" + Date.now(), {cache: "no-store"})).json();
+    srv = a.url;
+    D = await (await fetch(srv + "/momen")).json();
+    susun(); tampil(1);
+  } catch (e) {
+    $("status").textContent = "Server belum tersambung. Tunggu 1-2 menit setelah bot dinyalakan.";
+    $("ulang").hidden = false;
+  }
+}
+$("ulang").onclick = muat;
+$("untuk").oninput = $("pesan").oninput = cek;
+$("kembali").onclick = () => tampil(1);
+tg.BackButton?.onClick(() => tampil(1));
+$("buat").onclick = async () => {
+  mengirim = true; cek(); $("info").textContent = "Membuat kartu…";
+  let hasil = "Gagal terhubung. Coba lagi.";
+  try {
+    const r = await (await fetch(srv + "/buat", {method: "POST", body: JSON.stringify(
+      {initData: tg.initData, momen, latar, untuk: rapi($("untuk").value), pesan: rapi($("pesan").value)})})).json();
+    if (r.ok) { kid = r.id; tampil(3); tg.HapticFeedback?.notificationOccurred("success"); mengirim = false; return; }
+    hasil = r.pesan;
+  } catch (e) {}
+  mengirim = false; cek(); $("info").textContent = hasil;
+};
+$("bagikan").onclick = () => {
+  try { tg.switchInlineQuery(kid, ["users", "groups", "channels"]); }
+  catch (e) { $("info").textContent = "Buka chat bot, kartunya sudah ada di sana."; }
+};
+$("lagi").onclick = () => { $("untuk").value = $("pesan").value = ""; momen = ""; tampil(1); };
+muat();
+</script></body></html>

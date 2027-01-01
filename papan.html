@@ -1,112 +1,187 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Curhat di Papan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Papan Pesan</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--a:#7b2ff7;--b:#f107a3}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 16px 40px;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,var(--a),var(--b),var(--a));background-size:300% 300%;animation:g 9s ease infinite}
-@keyframes g{50%{background-position:100% 100%}}
-#hujan{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#hujan i{position:absolute;bottom:-40px;font-style:normal;font-size:26px;opacity:.4;animation:naik linear infinite}
-@keyframes naik{to{transform:translateY(-115vh) rotate(360deg)}}
-main{position:relative;z-index:1}h1{margin:0;font-size:28px;text-align:center}p{text-align:center;margin:6px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-button{border:0;font:inherit;color:#fff;cursor:pointer}
-.grid button{background:#ffffff26;border-radius:16px;padding:8px 2px;font-size:12px;border:2px solid transparent}
-.grid b{display:block;font-size:24px}.grid .on{background:#fff;color:#222;transform:scale(1.07)}
-textarea{width:100%;height:120px;margin-top:14px;border:0;border-radius:18px;padding:14px;font:inherit;background:#fff;color:#222}
-#emo{display:flex;overflow-x:auto;gap:6px;padding:8px 0}#emo button{background:#ffffff26;border-radius:12px;font-size:22px;padding:6px 9px}
-#kirim{width:100%;border-radius:999px;padding:15px;font-weight:800;font-size:17px;background:#111;box-shadow:0 6px 20px #0006}#kirim:disabled{opacity:.6}
-#pasang{width:100%;margin-top:4px;padding:13px;border-radius:999px;background:#ffffff26;border:2px solid #fff;font-weight:700}
-#hitung{text-align:right;margin:4px 6px 0;font-size:12px;opacity:.8}#hitung.lebih{color:#ffe45e;opacity:1;font-weight:800}
-#iklan{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:18px}
-#iklan button{background:none;padding:5px 2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 3px #000a}
-#iklan button::before{content:"✦ ";font-size:10px}
-#iklan button:nth-child(4n+1){color:#ffe45e}#iklan button:nth-child(4n+2){color:#7dffd4}#iklan button:nth-child(4n+3){color:#9be7ff}#iklan button:nth-child(4n){color:#ffc6a8}
-#iklan button.sembunyi{display:none}#iklan button.lagi{color:#fff;text-decoration:underline}#iklan button.lagi::before{content:none}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:20px 16px 40px;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,var(--c1,#7b2ff7),var(--c2,#c01fd0) 55%,var(--c3,#f107a3))}
+#foto{position:fixed;inset:0;z-index:0;background:center/cover no-repeat}
+#foto::after{content:"";position:absolute;inset:0;background:#0007}
+main{position:relative;z-index:1;max-width:460px;margin:auto}
+h1{margin:6px 0 4px;font-size:28px;text-align:center;overflow-wrap:anywhere;text-shadow:0 2px 10px #0008}
+p{text-align:center;margin:6px 0 14px;text-shadow:0 1px 4px #0008}
+button{border:0;font:inherit;color:#fff;cursor:pointer;background:none}
+textarea,input[type=text]{width:100%;border:0;border-radius:18px;padding:14px;font:inherit;background:#fff;color:#222}
+textarea{height:130px;resize:none}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:20px 4px 8px;text-shadow:0 1px 4px #0008}
+#emo{display:flex;overflow-x:auto;gap:6px;padding:8px 0}#emo button{background:#ffffff33;border-radius:12px;font-size:22px;padding:6px 9px}
+.utama{display:block;width:100%;border-radius:999px;padding:15px;margin-top:12px;font-weight:800;font-size:17px;background:#111;box-shadow:0 6px 20px #0006}
+.utama:disabled{opacity:.55}
+.garis{display:block;width:100%;margin-top:10px;padding:13px;border-radius:999px;background:#0003;border:2px solid #fff;font-weight:700}
+.hitung{text-align:right;margin:4px 6px 0;font-size:12px;opacity:.85}.hitung.lebih{color:#ffe45e;opacity:1;font-weight:800}
+#latar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#latar button{font-size:11px;font-weight:700;text-shadow:0 1px 3px #000a}
+#latar i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 4px;border-radius:16px;border:3px solid #ffffff66;font-style:normal;font-size:24px;background:#0004 center/cover}
+#latar .on i{border-color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px #0006}
+.info{text-align:center;margin:10px 0;font-weight:700;min-height:1.2em;text-shadow:0 1px 4px #000a}
 </style></head><body>
-<div id="hujan"></div>
+<div id="foto" hidden></div>
 <main>
-<h1>💌 Luapin Aja!</h1><p>Lagi ngerasa apa hari ini?</p>
-<div class="grid" id="mood"></div>
-<textarea id="teks" placeholder="Tulis di sini..."></textarea>
-<div id="hitung"></div>
-<div id="emo"></div>
-<button id="kirim">Kirim ke papan 🚀</button>
-<p id="info"></p>
-<button id="pasang">📌 Pasang papan di channelmu</button>
+<section id="tulis">
+  <h1 id="judul">💌 Luapin Aja!</h1><p id="anak">Tulis pesanmu untuk papan ini</p>
+  <textarea id="teks" placeholder="Tulis di sini..."></textarea>
+  <div class="hitung" id="hitung"></div>
+  <div id="emo"></div>
+  <button class="utama" id="kirim">Kirim ke papan 🚀</button>
+  <div class="info" id="info"></div>
+  <button class="garis" id="pasang">📌 Pasang papan di channelmu</button>
+</section>
+
+<section id="atur" hidden>
+  <h1 id="lihat">Judul papanmu</h1><p>Begini tampilan yang dilihat orang saat mengisi papanmu</p>
+  <h2>Judul (tidak tampil di channel)</h2>
+  <input type="text" id="isi-judul" placeholder="Contoh: Titip salam buat admin">
+  <div class="hitung" id="h-judul"></div>
+  <h2>Latar</h2>
+  <div id="latar"></div>
+  <input type="file" id="berkas" accept="image/*" hidden>
+  <button class="utama" id="pilih">Pilih channel tujuan ›</button>
+  <div class="info" id="info-atur"></div>
+  <button class="garis" id="batal" hidden>‹ Kembali</button>
+</section>
 <div id="iklan"></div>
 </main>
+<script src="iklan.js"></script>
 <script>
 const tg = window.Telegram.WebApp, $ = i => document.getElementById(i);
 tg.ready(); tg.expand();
-const MOOD = [["😍","Cinta","#ff0f7b","#f89b29"],["😡","Benci","#200122","#c31432"],["😆","Happy","#f7971e","#21d4a2"],["😭","Sedih","#0f2027","#2c7da0"],
-["🥺","Kangen","#834d9b","#d04ed6"],["😵‍💫","Galau","#232526","#5b5f97"],["🔥","Semangat","#f12711","#f5af19"],["🤣","Ngakak","#11998e","#38ef7d"],
-["🤬","Kesel","#42275a","#b31217"],["🙏","Makasih","#134e5e","#71b280"],["😱","Kaget","#4a00e0","#00c6ff"],["😴","Gabut","#141e30","#6d6a8a"]];
-let pilih = "", maks = 100, mengirim = false;
-const gabung = () => { const isi = $("teks").value.trim(); return (pilih && isi ? pilih + " " + isi : isi).replace(/\s+/g, " "); };
+const chat = tg.initDataUnsafe.start_param || "";
+let D = {maks: 100, maks_judul: 40, latar_semua: {}}, latar = "ungu", foto = "", mengirim = false;
+const server = async () => (await (await fetch("alamat.json?t=" + Date.now(), {cache: "no-store"})).json()).url;
+const rapi = t => t.trim().replace(/\s+/g, " ");
+const panjang = t => [...t].length;
+const tombol = (induk, isi, aksi) => { const b = document.createElement("button"); b.type = "button"; b.textContent = isi; b.onclick = () => aksi(b); induk.appendChild(b); return b; };
+
+function warnai(kunci) {                 // latar gradasi bawaan
+  const w = D.latar_semua[kunci];
+  $("foto").hidden = true;
+  [1, 2, 3].forEach(i => w ? document.body.style.setProperty("--c" + i, "#" + w[i]) : document.body.style.removeProperty("--c" + i));
+}
+function pasangFoto(url) { $("foto").style.backgroundImage = `url("${url}")`; $("foto").hidden = false; }
+
+// ---------- mengisi papan ----------
 const PERINGATAN = "Kepanjangan";
 function cek() {
-  const n = [...gabung()].length, lebih = n > maks;
-  $("hitung").textContent = `${n}/${maks}`;
+  const n = panjang(rapi($("teks").value)), lebih = n > D.maks;
+  $("hitung").textContent = `${n}/${D.maks}`;
   $("hitung").classList.toggle("lebih", lebih);
   $("kirim").disabled = mengirim || lebih;
-  if (lebih) $("info").textContent = `${PERINGATAN} ${n - maks} karakter. Kurangi dulu ya ✂️`;
+  if (lebih) $("info").textContent = `${PERINGATAN} ${n - D.maks} karakter. Kurangi dulu ya ✂️`;
   else if ($("info").textContent.startsWith(PERINGATAN)) $("info").textContent = "";
 }
-const tombol = (induk, isi, aksi) => { const b = document.createElement("button"); b.innerHTML = isi; b.onclick = () => aksi(b); induk.appendChild(b); return b; };
-function hujan(e) {
-  $("hujan").innerHTML = "";
-  for (let i = 0; i < 16; i++) {
-    const s = document.createElement("i"); s.textContent = e[i % e.length];
-    s.style.cssText = `left:${Math.random()*95}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;
-    $("hujan").appendChild(s);
-  }
-}
-hujan(["❤️","💔","😂","😭","😡","✨","🔥","🥰"]);
-MOOD.forEach(([e, n, a, b]) => tombol($("mood"), `<b>${e}</b>${n}`, t => {
-  pilih = pilih === e ? "" : e;
-  [...$("mood").children].forEach(x => x.classList.toggle("on", x === t && !!pilih));
-  document.body.style.setProperty("--a", a); document.body.style.setProperty("--b", b);
-  hujan([e]); tg.HapticFeedback?.selectionChanged(); cek();
-}));
-["❤️","💔","😘","😂","😢","😤","🤔","😎","🤗","💀","🎉","👀","🌹","☕","🫶","🙄"].forEach(e => tombol($("emo"), e, () => {
-  $("teks").value += e; cek();
-}));
+["❤️","💔","😘","😂","😢","😤","🤔","😎","🤗","💀","🎉","👀","🌹","☕","🫶","🙄"].forEach(e => tombol($("emo"), e, () => { $("teks").value += e; cek(); }));
 $("teks").oninput = cek;
-$("pasang").onclick = () => {
-  try { tg.switchInlineQuery("papan", ["channels"]); }
-  catch (e) { $("info").textContent = "Perbarui Telegram-mu dulu ya."; }
-};
-const server = async () => (await (await fetch("alamat.json?t=" + Date.now(), {cache: "no-store"})).json()).url;
-const TAMPIL = 8;  // iklan yang terlihat sebelum "+N lainnya"
-function pasangIklan(d) {
-  d.forEach(([nama, link], i) => {
-    const b = tombol($("iklan"), "", () => /^https?:\/\/t\.me\//.test(link) ? tg.openTelegramLink(link.replace("http:", "https:")) : tg.openLink(link));
-    b.textContent = nama;
-    if (i >= TAMPIL) b.className = "sembunyi";
-  });
-  if (d.length > TAMPIL) tombol($("iklan"), `+${d.length - TAMPIL} lainnya`, b => {
-    $("iklan").querySelectorAll(".sembunyi").forEach(x => x.classList.remove("sembunyi"));
-    b.remove();
-  }).className = "lagi";
-}
-server().then(u => {
-  fetch(u + "/iklan").then(r => r.json()).then(pasangIklan).catch(() => {});
-  fetch(u + "/batas").then(r => r.json()).then(d => { maks = d.maks; cek(); }).catch(() => {});
-}).catch(() => {});
-cek();
 $("kirim").onclick = async () => {
-  const isi = $("teks").value.trim(), chat = tg.initDataUnsafe.start_param;
-  if (!isi) { $("info").textContent = "Tulis dulu dong 😄"; return; }
+  const teks = rapi($("teks").value);
+  if (!teks) { $("info").textContent = "Tulis dulu dong 😄"; return; }
   if (!chat) { $("info").textContent = "Buka lewat tombol di channel."; return; }
-  if ([...gabung()].length > maks) return cek();
+  if (panjang(teks) > D.maks) return cek();
   mengirim = true; cek(); $("info").textContent = "Mengirim...";
+  let hasil = "Server belum tersambung. Coba 1-2 menit lagi.";
   try {
-    const teks = gabung();
     const r = await (await fetch((await server()) + "/kirim", {method: "POST", body: JSON.stringify({initData: tg.initData, chat, teks})})).json();
-    $("info").textContent = r.pesan;
-    if (r.ok) { $("teks").value = ""; hujan([pilih || "🎉", "✨"]); tg.HapticFeedback?.notificationOccurred("success"); }
-  } catch (e) { $("info").textContent = "Server belum tersambung. Coba 1-2 menit lagi."; }
-  mengirim = false; cek();
+    hasil = r.pesan;
+    if (r.ok) { $("teks").value = ""; tg.HapticFeedback?.notificationOccurred("success"); }
+  } catch (e) {}
+  mengirim = false; cek(); $("info").textContent = hasil;
 };
+
+// ---------- memasang papan (pemilik channel) ----------
+function cekJudul() {
+  const t = rapi($("isi-judul").value), lebih = panjang(t) > D.maks_judul;
+  $("lihat").textContent = t || "Judul papanmu";
+  $("h-judul").textContent = `${panjang(t)}/${D.maks_judul}`;
+  $("h-judul").classList.toggle("lebih", lebih);
+  $("pilih").disabled = mengirim || lebih;
+}
+function pilihLatar(k) {
+  latar = k;
+  [...$("latar").children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  if (k === "foto") pasangFoto(foto); else warnai(k);
+  tg.HapticFeedback?.selectionChanged();
+}
+function susunLatar() {
+  if ($("latar").children.length) return;
+  const satu = (k, nama, gaya, isi, aksi) => {
+    const b = tombol($("latar"), "", aksi); b.dataset.k = k;
+    const i = document.createElement("i"); i.style.background = gaya; i.textContent = isi;
+    b.append(i, nama);
+  };
+  satu("foto", "Foto sendiri", "#0005", "📷", () => $("berkas").click());
+  for (const [k, [nama, c1, c2, c3]] of Object.entries(D.latar_semua))
+    satu(k, nama.replace(/^\S+\s/, ""), `linear-gradient(160deg,#${c1},#${c2},#${c3})`, "", () => pilihLatar(k));
+}
+$("berkas").onchange = async () => {        // foto diperkecil di HP sebelum diunggah
+  const f = $("berkas").files[0];
+  $("berkas").value = "";
+  if (!f) return;
+  try {
+    const g = new Image(); g.src = URL.createObjectURL(f); await g.decode();
+    const skala = Math.min(1, 1280 / Math.max(g.width, g.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(g.width * skala); c.height = Math.round(g.height * skala);
+    c.getContext("2d").drawImage(g, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(g.src);
+    for (let q = .82; q > .3; q -= .12) { foto = c.toDataURL("image/jpeg", q); if (foto.length < 1100000) break; }
+    const ikon = $("latar").querySelector("[data-k=foto] i");
+    ikon.style.background = `center/cover url("${foto}")`; ikon.textContent = "";
+    pilihLatar("foto");
+    $("info-atur").textContent = "";
+  } catch (e) { $("info-atur").textContent = "Foto tidak bisa dibuka. Coba foto lain."; }
+};
+async function bukaAtur() {
+  $("tulis").hidden = true; $("atur").hidden = false; scrollTo(0, 0);
+  $("batal").hidden = !chat;
+  if (!Object.keys(D.latar_semua).length) await muat();
+  susunLatar(); pilihLatar(latar === "foto" && !foto ? "ungu" : latar); cekJudul();
+  $("info-atur").textContent = Object.keys(D.latar_semua).length ? "" : "Server belum tersambung. Coba 1-2 menit lagi.";
+}
+function tutupAtur() {
+  $("atur").hidden = true; $("tulis").hidden = false;
+  tampilPapan();
+}
+$("isi-judul").oninput = cekJudul;
+$("pasang").onclick = bukaAtur;
+$("batal").onclick = tutupAtur;
+$("pilih").onclick = async () => {
+  mengirim = true; cekJudul(); $("info-atur").textContent = "Menyimpan...";
+  let hasil = "Server belum tersambung. Coba 1-2 menit lagi.";
+  try {
+    const isi = {initData: tg.initData, judul: rapi($("isi-judul").value), latar};
+    if (latar === "foto") isi.foto = foto;
+    const r = await (await fetch((await server()) + "/siapkan", {method: "POST", body: JSON.stringify(isi)})).json();
+    if (r.ok) {
+      hasil = "";
+      try { tg.switchInlineQuery("papan " + r.kode, ["channels"]); }
+      catch (e) { hasil = "Perbarui Telegram-mu dulu ya."; }
+    } else hasil = r.pesan;
+  } catch (e) {}
+  mengirim = false; cekJudul(); $("info-atur").textContent = hasil;
+};
+
+// ---------- tampilan papan yang sedang diisi ----------
+let srv = "";
+function tampilPapan() {
+  $("judul").textContent = D.judul || "💌 Luapin Aja!";
+  if (D.latar === "foto") { warnai(""); pasangFoto(`${srv}/latar?chat=${encodeURIComponent(chat)}`); }
+  else warnai(D.latar);
+}
+async function muat() {
+  try {
+    srv = await server();
+    D = await (await fetch(`${srv}/info?chat=${encodeURIComponent(chat)}`)).json();
+  } catch (e) {}
+}
+cek();
+if (new URLSearchParams(location.search).has("pasang")) bukaAtur();
+else muat().then(() => { tampilPapan(); cek(); });
 </script></body></html>

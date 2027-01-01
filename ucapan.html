@@ -103,9 +103,11 @@ body.tenang #amplop .kado{animation:none}
     <button class="aksi garis" id="story" hidden>Pamerin di Story ✨</button>
     <div id="info"></div>
   </section>
+  <div id="iklan"></div>
   <div id="kredit" hidden>dibuat oleh <a></a></div>
 </main>
 
+<script src="iklan.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 const $ = id => document.getElementById(id);
@@ -299,7 +301,7 @@ if (!tenang) {
   gambar();
 }
 addEventListener("click", e => {
-  if (!tenang && k.gaya !== "tenang" && !e.target.closest("button,textarea,a,#amplop,section")) { letus(e.clientX, e.clientY); getar(); }
+  if (!tenang && k.gaya !== "tenang" && !e.target.closest("button,textarea,a,#amplop,#iklan,section")) { letus(e.clientX, e.clientY); getar(); }
 });
 </script>
 </body>
