@@ -30,7 +30,6 @@ body.anggun .kotak{border:1px solid var(--aksen);outline:1px solid var(--aksen);
 body.anggun #pesan,body.tenang #pesan{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:500}
 body.tenang h1{font-weight:400}
 body.tenang #emoji{animation:none}
-textarea{width:100%;border-radius:14px;border:0;padding:12px;font:inherit;resize:none;background:#fff;color:#12062e}
 .aksi{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin-top:11px;font:900 1.02rem system-ui,sans-serif;cursor:pointer}
 .aksi:active{transform:translateY(2px)}
 .hijau{background:var(--aksen);color:#1a1030}
@@ -98,8 +97,7 @@ body.tenang #amplop .kado{animation:none}
 
   <section class="kotak" id="giliran">
     <div class="label">giliran kamu</div>
-    <textarea id="isi" rows="3" maxlength="180" placeholder="ucapanmu sendiri (boleh kosong)"></textarea>
-    <button class="aksi hijau" id="kirim">Teruskan pakai namaku</button>
+    <button class="aksi hijau" id="buat">🎁 Buat ucapanmu</button>
     <button class="aksi garis" id="story" hidden>Pamerin di Story ✨</button>
     <div id="info"></div>
   </section>
@@ -161,7 +159,7 @@ if (kartu) {
     $("rantai").append(s);
   });
   $("amplop").hidden = false;
-} else { $("oleh").hidden = true; $("giliran").hidden = true; }
+} else { $("oleh").hidden = true; }
 
 if (kartu && kartu.pembuat) {
   const a = $("kredit").querySelector("a");
@@ -223,18 +221,15 @@ ZODIAK.forEach(z => {
   };
   $("zodiak").append(b);
 });
-$("pakai").onclick = () => {
-  if (!pilihan) return;
-  $("isi").value = "Hoki 2027 " + pilihan[1] + ": " + pilihan[4] + " ✨ Cek zodiakmu juga dong!";
-  $("isi").scrollIntoView({behavior: "smooth", block: "center"});
-  getar();
-};
-
-$("kirim").onclick = () => {
-  const query = (kartu.id + " " + $("isi").value.trim()).trim();
+// Pembuat ucapan yang sama dengan tombol di bot. Hash dibawa agar data Telegram (initData) tetap ada.
+function bukaPembuat(isiAwal) {
+  coba(() => isiAwal ? sessionStorage.setItem("isi_awal", isiAwal) : sessionStorage.removeItem("isi_awal"));
   getar("medium");
-  try { tg.switchInlineQuery(query, ["users", "groups", "channels"]); }
-  catch (e) { $("info").textContent = "Belum bisa dari sini. Buka chat bot lalu kirim /start."; }
+  location.href = "buat.html" + location.hash;
+}
+$("buat").onclick = () => bukaPembuat("");
+$("pakai").onclick = () => {
+  if (pilihan) bukaPembuat("Hoki 2027 " + pilihan[1] + ": " + pilihan[4] + " ✨ Cek zodiakmu juga dong!");
 };
 
 // story: satu gambar per background, dinamai warna pertamanya (story-<warna>.jpg)

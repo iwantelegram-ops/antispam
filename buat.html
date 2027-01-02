@@ -52,7 +52,7 @@ textarea{height:96px;resize:none}
 </section>
 
 <section id="s3" hidden>
-  <div class="besar">💌</div><h1>Kartu siap!</h1><p class="sub">Salinannya juga dikirim ke chat bot.</p>
+  <div class="besar">💌</div><h1>Kartu siap!</h1><p class="sub">Kirim sekarang lewat tombol di bawah.</p>
   <button class="utama" id="bagikan">📤 Kirim ke teman / grup / channel</button>
   <button class="garis" id="lagi">Buat lagi</button>
 </section>
@@ -129,6 +129,11 @@ async function muat() {
     srv = a.url;
     D = await (await fetch(srv + "/momen")).json();
     susun(); tampil(1);
+    try {   // teks bawaan dari halaman kartu (ramalan zodiak)
+      const awal = sessionStorage.getItem("isi_awal");
+      sessionStorage.removeItem("isi_awal");
+      if (awal && D.momen.tahunbaru) { pilihMomen("tahunbaru"); $("pesan").value = awal; cek(); }
+    } catch (e) {}
   } catch (e) {
     $("status").textContent = "Server belum tersambung. Tunggu 1-2 menit setelah bot dinyalakan.";
     $("ulang").hidden = false;
